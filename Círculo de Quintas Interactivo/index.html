@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Círculo de Quintas Interactivo</title>
+
+    <!-- PWA Meta y Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f1623">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#090d16',
+                            900: '#0f1623',
+                            800: '#182235',
+                            700: '#24324d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-studio-950 via-studio-900 to-slate-950">
+
+    <!-- Barra Superior / Header -->
+    <header class="w-full border-b border-slate-800/80 bg-studio-900/70 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Círculo de Quintas Interactivo</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Explora relaciones armónicas, visualiza en piano y construye progresiones</p>
+                </div>
+            </div>
+
+            <!-- Control de Volumen / Silencio -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="muteBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-studio-800 hover:bg-studio-700 border border-slate-700/70 text-slate-200 text-xs sm:text-sm font-medium transition-all active:scale-95" title="Activar o desactivar sonido">
+                    <svg id="iconSoundOn" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                    </svg>
+                    <svg id="iconSoundOff" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+                    </svg>
+                    <span id="muteText" class="hidden sm:inline">Sonido ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de Selector de Escala / Tonalidad -->
+        <div class="border-t border-slate-800/70 bg-studio-950/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Escala:</span>
+
+                    <select id="scaleRootSelect" class="bg-studio-800 border border-slate-700 text-slate-100 text-xs sm:text-sm font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500/60 cursor-pointer"></select>
+
+                    <div class="inline-flex rounded-lg bg-studio-800 p-0.5 border border-slate-700">
+                        <button id="modeMajBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow">Mayor</button>
+                        <button id="modeMinBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-300 hover:text-white">Menor</button>
+                    </div>
+
+                    <button id="toggleScaleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all active:scale-95 bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25">
+                        <span id="scaleToggleDot" class="w-2 h-2 rounded-full bg-sky-400 shadow shadow-sky-400/50"></span>
+                        <span id="scaleToggleText">Mostrar escala</span>
+                    </button>
+
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-700/70">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400 hidden sm:inline">Inversión:</span>
+                        <select id="inversionSelect" class="bg-studio-800 border border-slate-700 text-slate-100 text-xs sm:text-sm font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500/60 cursor-pointer" title="Elige la disposición (voicing) del acorde">
+                            <option value="0">Fundamental (1-3-5)</option>
+                            <option value="1">1ª Inversión (3-5-1)</option>
+                            <option value="2">2ª Inversión (5-1-3)</option>
+                            <option value="auto">Auto (Suave)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tira resumen de acordes de la escala -->
+                <div id="scaleSummaryStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+        <!-- Columna Izquierda: Círculo de Quintas SVG -->
+        <section class="lg:col-span-7 flex flex-col items-center justify-center relative">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-4 text-xs font-medium text-slate-300 bg-studio-900/60 px-4 py-2 rounded-full border border-slate-800/80">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-amber-400 shadow shadow-amber-400/50"></span>
+                    <span>Seleccionado</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 shadow shadow-emerald-500/50"></span>
+                    <span>Resolución segura</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-purple-500 shadow shadow-purple-500/50"></span>
+                    <span>Color / Tensión</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-sky-500 shadow shadow-sky-500/50"></span>
+                    <span>En escala</span>
+                </div>
+            </div>
+
+            <div class="w-full max-w-[440px] sm:max-w-[500px] aspect-square relative flex items-center justify-center">
+                <svg id="circleSvg" viewBox="-260 -260 520 520" class="w-full h-full select-none drop-shadow-2xl">
+                    <g id="wedgesLayer"></g>
+                    <g id="labelsLayer" pointer-events="none"></g>
+
+                    <circle cx="0" cy="0" r="76" fill="#0f1623" stroke="#334155" stroke-width="2" />
+                    <text id="centerChordText" x="0" y="-4" text-anchor="middle" fill="#f8fafc" font-size="30" font-weight="700" font-family="Inter, sans-serif">♪</text>
+                    <text id="centerSubText" x="0" y="20" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="500" font-family="Inter, sans-serif">Toca un acorde</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Columna Derecha: Panel de Notas, Piano y Recomendaciones -->
+        <aside class="lg:col-span-5 flex flex-col gap-4 w-full">
+            <div class="p-5 rounded-2xl bg-studio-900/70 border border-slate-800/80 shadow-xl">
+                <h2 id="recTitle" class="text-lg font-bold text-white mb-1">Explora un acorde</h2>
+                <p id="recDescription" class="text-sm text-slate-400 leading-relaxed mb-4">
+                    Haz clic en cualquier acorde del anillo exterior (<strong>Mayores</strong>) o del interior (<strong>Menores</strong>) para escuchar su sonido, ver sus teclas en el piano y descubrir hacia dónde moverte.
+                </p>
+
+                <!-- Panel de notas exactas / inversión activa + PIANO -->
+                <div id="voicingInfoBox" class="hidden mb-5 p-3.5 rounded-xl bg-studio-950/70 border border-amber-500/30">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span id="voicingInvLabel" class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Fundamental</span>
+                        <span id="voicingSlashBadge" class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-xs font-bold text-amber-300">C</span>
+                    </div>
+                    <p id="voicingNotesText" class="text-xs sm:text-sm font-medium text-slate-100 tracking-wide mb-3">
+                        Do - Mi - Sol &nbsp;|&nbsp; C - E - G
+                    </p>
+
+                    <div id="pianoKeyboard" class="piano-wrapper"></div>
+                    <div class="flex items-center justify-between mt-2 text-[10px] text-slate-400">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>
+                            Bajo (nota más grave)
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span>
+                            Resto del acorde
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Lista interactiva de recomendaciones -->
+                <div id="recommendationsList" class="flex flex-col gap-2.5">
+                    <div class="p-4 rounded-xl bg-studio-800/50 border border-dashed border-slate-700/80 text-center text-xs text-slate-400">
+                        Aquí aparecerán las mejores sugerencias para tu siguiente paso con una explicación de por qué funcionan.
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Barra Inferior: Constructor / Historial de Progresión -->
+    <footer class="w-full border-t border-slate-800/80 bg-studio-900/90 backdrop-blur-md sticky bottom-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-stretch md:items-center gap-4">
+            <div class="flex items-center justify-between md:justify-start gap-3 shrink-0">
+                <div>
+                    <h3 class="text-sm font-semibold text-white">Tu Progresión</h3>
+                    <p class="text-[11px] text-slate-400" id="progCount">0 acordes guardados</p>
+                </div>
+            </div>
+
+            <div id="progressionTrack" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-h-[52px] px-3 py-1.5 rounded-xl bg-studio-950/70 border border-slate-800/90">
+                <span class="text-xs text-slate-500 italic select-none" id="emptyTrackMsg">
+                    Los acordes que toques aparecerán aquí en secuencia...
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="playProgBtn" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-semibold text-sm transition-all active:scale-95 shadow-lg shadow-emerald-500/20" disabled>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Play</span>
+                </button>
+                <button id="stopProgBtn" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-studio-800 hover:bg-amber-500/20 hover:text-amber-300 hover:border-amber-500/40 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-slate-200 font-medium text-sm transition-all active:scale-95" disabled>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+                    <span class="hidden sm:inline">Stop</span>
+                </button>
+                <button id="undoProgBtn" class="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-slate-200 font-medium text-sm transition-all active:scale-95" disabled title="Deshacer último acorde">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4M3 10l4 4"/></svg>
+                    <span class="hidden sm:inline">Deshacer</span>
+                </button>
+                <button id="clearProgBtn" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-studio-800 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-slate-200 font-medium text-sm transition-all active:scale-95" disabled>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <span>Limpiar</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Módulos JavaScript en orden -->
+    <script src="js/theory.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/piano.js"></script>
+    <script src="js/circle.js"></script>
+    <script src="js/progression.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
